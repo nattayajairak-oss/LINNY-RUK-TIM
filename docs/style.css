@@ -144,6 +144,14 @@
 
 
 .calendar-grid .calendar-cell.release-day{background:#fff0a6;border-color:#e4c557;color:#674b20}.release-day .release-tag{background:#ffe080;color:#644416}
+.calendar-grid button.calendar-cell{display:block;text-align:left;align-self:stretch;border-radius:0;padding:5px;background:#fff6f9}
+.calendar-grid button.calendar-cell:hover,.calendar-grid button.calendar-cell:focus-visible{background:#f8d7e6}
+.calendar-grid button.calendar-cell.release-day{background:#fff0a6}
+.calendar-editor{width:min(440px,90vw);padding:20px;color:#733e56}
+.calendar-editor .fields{margin:14px 0}
+.calendar-edit-row{display:flex;gap:5px;align-items:center;margin:8px 0}
+.calendar-edit-row input{min-width:0;flex:1}
+@media(max-width:520px){.calendar-grid button.calendar-cell{padding:2px}}
 
 .save-status{position:fixed;right:16px;bottom:16px;z-index:20;background:#fff4f8;color:#74435c;border:1px solid #d9a2bb;border-radius:12px;padding:10px 16px;box-shadow:0 4px 12px #874e6b33}
 

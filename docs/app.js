@@ -82,6 +82,40 @@ async function refreshHomeHearts(){
 }
 setInterval(refreshHomeHearts,5000);
 function photo(src,caption){let n=el('div',null,'photo');if(src){let i=el('img');i.src=src;i.alt=caption||'ภาพ';i.onclick=()=>zoom(src);i.style.cursor='pointer';n.append(i)}n.append(el('p',caption||'♡'));return n}
+const calendarStorage='linny-calendar:'+location.origin+location.pathname.replace(/index\.html$/,'');
+function saveCalendar(entries){
+ try{localStorage.setItem(calendarStorage,JSON.stringify(entries))}
+ catch{showSaveStatus('บันทึกไม่ได้ กรุณาลองใหม่');return false}
+ data.releases=entries;return true;
+}
+function downloadCalendar(){
+ const file=new Blob([JSON.stringify(data.releases||[],null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(file),link=el('a');
+ link.href=url;link.download='linny-calendar.json';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function editReleaseDay(date){
+ const dialog=el('dialog',null,'calendar-editor');
+ function close(){dialog.close();dialog.remove()}
+ function commit(entries){if(saveCalendar(entries)){close();render();showSaveStatus('บันทึกปฏิทินในเบราว์เซอร์นี้แล้ว ♡')}}
+ dialog.append(el('h3','♡ '+new Date(date+'T12:00:00').toLocaleDateString('th-TH',{dateStyle:'long'})));
+ const entries=data.releases||[];
+ entries.forEach((release,index)=>{
+  if(release.date!==date)return;
+  const row=el('form',null,'calendar-edit-row');
+  const name=el('input');name.value=release.name;name.required=true;name.maxLength=120;name.setAttribute('aria-label','ชื่อบอท');
+  const update=el('button','บันทึก');update.type='submit';
+  row.append(name,update,btn('ลบ',()=>commit(entries.filter((_,i)=>i!==index))));
+  row.onsubmit=e=>{e.preventDefault();if(!name.value.trim())return;commit(entries.map((r,i)=>i===index?{...r,name:name.value.trim()}:r))};
+  dialog.append(row);
+ });
+ const form=el('form',null,'fields');
+ const name=field(form,'เพิ่มชื่อบอท','');name.required=true;name.maxLength=120;name.placeholder='พิมพ์ชื่อบอท';
+ const add=el('button','＋ เพิ่มชื่อ');add.type='submit';form.append(add);
+ form.onsubmit=e=>{e.preventDefault();if(name.value.trim())commit([...entries,{date,name:name.value.trim()}])};
+ dialog.append(form,el('p','บันทึกเฉพาะเบราว์เซอร์นี้','muted'),btn('ปิด',close));
+ dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();name.focus();
+}
 function render(){
 $('nav').replaceChildren();for(const [id,icon,name] of pages){let b=btn(icon+'  '+name,()=>go(id));if(id===current)b.className='active';$('nav').append(b)}
 let p=$('page');p.replaceChildren();
@@ -175,6 +209,7 @@ connect.append(el('p','💭 “ฝากกดติดตาม เอ็นด
 
 }else if(current==='calendar'){
  heading('Release calendar','▦ ปฏิทินปล่อยบอท');
+ p.append(el('p','กดวันที่เพื่อเพิ่มหรือแก้ชื่อบอท ♡ การแก้ไขเก็บในเบราว์เซอร์นี้','muted'));
  const view=window.releaseMonth||new Date();
  let year=view.getFullYear(),month=view.getMonth();
  let bar=el('div',null,'calendar-bar');
@@ -184,8 +219,9 @@ connect.append(el('p','💭 “ฝากกดติดตาม เอ็นด
  for(let i=0;i<new Date(year,month,1).getDay();i++)grid.append(el('div',null,'calendar-cell empty'));
  let releases=data.releases||[];
  for(let d=1;d<=new Date(year,month+1,0).getDate();d++){
-  let cell=el('div',null,'calendar-cell');cell.append(el('b',String(d)));
   let date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  let cell=btn('',()=>editReleaseDay(date));cell.className='calendar-cell';cell.append(el('b',String(d)));
+  cell.setAttribute('aria-label',new Date(year,month,d).toLocaleDateString('th-TH',{dateStyle:'long'})+' เพิ่มหรือแก้ชื่อบอท');
   let daily=releases.filter(r=>r.date===date);
   if(daily.length){
    let mark=el('span','❤️','release-heart');mark.setAttribute('aria-label','วันปล่อยบอท');mark.title='วันปล่อยบอท';cell.append(mark);cell.classList.add('release-day');
@@ -194,8 +230,9 @@ connect.append(el('p','💭 “ฝากกดติดตาม เอ็นด
   grid.append(cell);
  }
  p.append(grid);
+ p.append(btn('ดาวน์โหลดรายการปฏิทิน',downloadCalendar));
  let upcoming=el('section',null,'section');upcoming.append(el('h2','✧ รายการปล่อยบอท'));
- if(!releases.length)upcoming.append(el('p','ยังไม่มีรายการ เพิ่มได้ที่ Admin','muted'));
+ if(!releases.length)upcoming.append(el('p','ยังไม่มีรายการ กดวันที่เพื่อเพิ่มชื่อบอท','muted'));
  for(let r of [...releases].sort((a,b)=>a.date.localeCompare(b.date))){
   let item=el('div',null,'entry');item.append(el('b',r.name),el('p',r.date,'muted'));if(r.description)item.append(el('p',r.description));upcoming.append(item)
  }
@@ -263,5 +300,11 @@ for(let j=0;j<8;j++){
  }else{
   try{data={...structuredClone(initial),...JSON.parse(localStorage.getItem('linny-world')||'{}')}}catch{}
  }
+ try{
+  const localReleases=JSON.parse(localStorage.getItem(calendarStorage)||'null');
+  if(Array.isArray(localReleases))data.releases=localReleases;
+ }catch{}
+ if(!data.tracks.some(t=>t.src==='linny-song.mp3'))data.tracks.unshift({src:'linny-song.mp3',name:'เพลงของลิน'});
+ loadTrack();
  render();
 })();
