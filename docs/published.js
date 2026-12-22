@@ -1,0 +1,1 @@
+window.LINNY_PUBLISHED = {};
