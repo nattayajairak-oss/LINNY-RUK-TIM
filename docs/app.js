@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const published=!!window.LINNY_PUBLISHED;
-const pages=[['home','⌂','Home'],['profile','♡','Profile'],['calendar','▦','ปฏิทินปล่อยบอท'],['messages','✉','Message'],['donate','🎀','โดเนทให้ลิน'],['admin','⚙','Admin']].filter(([id])=>!published||!['messages','admin'].includes(id));
+const pages=[['home','⌂','Home'],['profile','♡','Profile'],['calendar','▦','ปฏิทินปล่อยบอท'],['messages','✉','Message'],['donate','🎀','โดเนทให้ลิน']].filter(([id])=>!published||!['messages','admin'].includes(id));
 const initial={profile:{name:'ลิน',full:'ลิลิน ลดา (Homelin)',nickname:'ลินนี่',birthday:'',about:'ลินนี่ค่ะลินนี่ที่รักติ๋ม',personality:'ยิ้มง่าย ใจดี พลังบวกเต็มร้อย ⁺◟✿',specialty:'สายคราฟต์บอทสุดเท่ห์ ✨',mbti:'ENTJ',gender:'เพศหญิง',favorites:'',hobbies:'',social:''},family:[],releases:[],gallery:[],cards:[],messages:[],hero:'',chibi:'',qr:'',tracks:[],welcome:'Welcome to my little world ♡'};
 let data=structuredClone(initial);
 let current='home',track=0;
@@ -16,9 +16,22 @@ function save(){
  saveQueue=saveQueue.then(async()=>{
   let r=await fetch('/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot)});
   if(!r.ok)throw Error('save');
-  showSaveStatus('บันทึกลงฐานข้อมูลแล้ว ♡');
+  const result=await r.json();
+  showPublicationStatus(result.publication);
  }).catch(()=>showSaveStatus('บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง'));
  return true;
+}
+function showPublicationStatus(publication){
+ if(publication?.state==='published')showSaveStatus('บันทึกและส่งไป GitHub แล้ว ♡ เว็บจะอัปเดตหลัง Pages สร้างเสร็จ');
+ else if(publication?.state==='unconfigured')showSaveStatus('บันทึกในเครื่องแล้ว ยังไม่ได้เชื่อม GitHub');
+ else showSaveStatus('บันทึกในเครื่องแล้ว แต่ส่งไป GitHub ไม่สำเร็จ');
+}
+async function publishLatest(){
+ try{
+  const response=await fetch('/publish',{method:'POST'});
+  if(!response.ok)throw Error();
+  showPublicationStatus((await response.json()).publication);
+ }catch{showSaveStatus('เผยแพร่ไม่สำเร็จ กรุณาลองใหม่')}
 }
 function showSaveStatus(message){
  let status=document.getElementById('save-status');
@@ -213,7 +226,7 @@ form.onsubmit=async e=>{e.preventDefault();if(!message.value.trim())return;
 let status=el('p','','muted');status.setAttribute('role','status');messageBox.append(form,status);p.append(messageBox);
 }
 
-}else admin(p);
+}
 }
 const socials=[
  ['Khui AI','@Lalalin3','https://www.khuiai.com/profile/Lalalin3','แวะมาคุยกับเด็กๆ ของลินกันได้น้า~'],
@@ -225,45 +238,6 @@ const socials=[
 const profileFields=[['name','ชื่อ'],['full','ชื่อเต็ม'],['nickname','Nickname'],['birthday','Birthday'],['about','About me'],['personality','Personality'],['favorites','Favorite things'],['hobbies','Hobbies'],['specialty','Specialty'],['mbti','MBTI'],['gender','เพศ'],['social','Social media']];
 function field(parent,label,value,type='input'){let l=el('label',label),i=el(type);if(label==='วันที่ปล่อย (YYYY-MM-DD)'){i.type='date';i.required=true}i.value=value||'';l.append(i);parent.append(l);return i}
 function upload(label,accept,done){let i=el('input');i.type='file';i.accept=accept;i.onchange=()=>{let f=i.files[0];if(!f)return;if(f.size>3*1024*1024){alert('กรุณาเลือกไฟล์ไม่เกิน 3 MB สำหรับพื้นที่จัดเก็บในเครื่อง');return}let r=new FileReader();r.onload=()=>{done(r.result,f);save();render()};r.readAsDataURL(f)};let l=el('label',label);l.append(i);return l}
-let activeAdminSection='profile';
-function admin(p){
-heading('Owner workspace','⚙ Admin');
-p.append(el('p','จัดการเนื้อหาและปฏิทินของ LINNY RUK TIM','muted'));
-let tabs=el('nav',null,'admin-tabs');tabs.setAttribute('aria-label','หมวดจัดการ');
-for(let [key,label] of [['profile','♡ โปรไฟล์'],['media','♫ รูปและเพลง'],['calendar','▦ ปฏิทิน'],['messages','✉ ข้อความ']]){
- let tab=btn(label,()=>{activeAdminSection=key;render()});
- if(activeAdminSection===key){tab.className='active';tab.setAttribute('aria-current','page')}
- tabs.append(tab)
-}
-let panel=el('section',null,'admin-panel');p.append(tabs,panel);p=panel;
-if(activeAdminSection==='profile'){
-let form=el('form',null,'fields'),inputs={};form.append(el('h3','แก้ไขโปรไฟล์'));for(let [k,l] of profileFields)inputs[k]=field(form,l,data.profile[k],['about','personality','favorites','hobbies'].includes(k)?'textarea':'input');let welcome=field(form,'ข้อความต้อนรับ',data.welcome);form.append(el('button','บันทึกโปรไฟล์'));form.onsubmit=e=>{e.preventDefault();for(let k in inputs)data.profile[k]=inputs[k].value;data.welcome=welcome.value;save();render()};p.append(form);
-let socialForm=el('form',null,'fields entry');socialForm.append(el('h3','Connect with Lin'));
-let socialInputs=(data.socials||socials).map(([label,user,url,note])=>{
- let group=el('div',null,'note');let fields=[field(group,'ชื่อช่องทาง',label),field(group,'ชื่อบัญชี',user),field(group,'ลิงก์',url),field(group,'ข้อความ',note)];
- socialForm.append(group);return fields;
-});
-socialForm.append(el('button','บันทึกช่องทาง'));
-socialForm.onsubmit=e=>{e.preventDefault();let rows=socialInputs.map(row=>row.map(i=>i.value.trim()));
- if(rows.some(row=>!/^https?:\/\//i.test(row[2]))){alert('กรุณาใส่ลิงก์ https:// หรือ http://');return}
- data.socials=rows;save();render()
-};p.append(socialForm);
-}
-if(activeAdminSection==='media'){
-let media=el('section',null,'entry');media.append(el('h3','รูปภาพและเพลง'),upload('ภาพหน้าแรก','image/*',v=>data.hero=v),upload('GIF จิบิ','image/gif',v=>data.chibi=v),upload('QR PromptPay','image/*',v=>data.qr=v),upload('เพิ่มเพลง','audio/*',(v,f)=>data.tracks.push({src:v,name:f.name})));p.append(media);
-}
-if(activeAdminSection==='calendar'){
-manage(p,'ปฏิทินปล่อยบอท','releases',[['name','ชื่อบอท'],['date','วันที่ปล่อย (YYYY-MM-DD)'],['description','รายละเอียด','textarea']]);
-}
-if(activeAdminSection==='messages'){
-let m=el('section',null,'entry');m.append(el('h3','ข้อความผู้เข้าชม'));data.messages.forEach((x,i)=>{m.append(el('p',x.name+' · '+x.date),el('p',x.text),btn('ลบข้อความ',async()=>{if(!confirm('ลบข้อความนี้?'))return;if(online){let r=await fetch('/messages/'+x.id,{method:'DELETE'});if(!r.ok){showSaveStatus('ลบข้อความไม่สำเร็จ');return}await loadMessages()}else{data.messages.splice(i,1);save()}render()}))});p.append(m);
-}
-}
-function manage(parent,title,key,fields){
-let s=el('section',null,'entry');s.append(el('h3',title));let editor=el('div',null,'fields');function edit(index){editor.replaceChildren();let obj=index==null?{}:{...data[key][index]},form=el('form',null,'fields'),inputs={};for(let [k,l,t] of fields){if(t==='image'){let i=el('input');i.type='file';i.accept='image/*';let lab=el('label',l);lab.append(i);form.append(lab);i.onchange=()=>{let f=i.files[0];if(!f)return;if(f.size>3*1024*1024){alert('ไฟล์ใหญ่เกิน 3 MB');i.value='';return}let r=new FileReader();r.onload=()=>{obj[k]=r.result};r.readAsDataURL(f)}}else {inputs[k]=field(form,l,obj[k],t==='color'?'input':t||'input');if(t==='color'){inputs[k].type='color';inputs[k].value=obj[k]||'#d5edff'}}}
-form.append(el('button','บันทึกรายการ'),btn('ยกเลิก',()=>editor.replaceChildren()));form.onsubmit=e=>{e.preventDefault();for(let k in inputs)obj[k]=inputs[k].value.trim();if(key==='gallery'&&!obj.image){alert('กรุณาเลือกรูปภาพ');return}if(index==null)data[key].push(obj);else data[key][index]=obj;save();render()};editor.append(form)}
-data[key].forEach((x,i)=>{let row=el('div',null,'note');row.append(el('p',x.name||x.caption||'รูปภาพ'),btn('แก้ไข',()=>edit(i)),btn('ลบ',()=>{if(confirm('ลบรายการนี้?')){data[key].splice(i,1);save();render()}}));s.append(row)});s.append(btn('＋ เพิ่มรายการ',()=>edit(null)),editor);parent.append(s)
-}
 function clock(){$('clock').textContent=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}clock();setInterval(clock,1000);
 $('fold').onclick=()=>{let c=document.querySelector('.window').classList.toggle('collapsed');$('fold').textContent=c?'+':'−'};
 let audio=$('audio');audio.volume=.5;$('volume').oninput=e=>audio.volume=+e.target.value;
