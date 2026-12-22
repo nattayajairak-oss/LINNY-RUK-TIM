@@ -1,0 +1,204 @@
+const $=id=>document.getElementById(id);
+const pages=[['home','⌂','Home'],['profile','♡','Profile'],['calendar','▦','ปฏิทินปล่อยบอท'],['donate','🎀','โดเนทให้ลิน']];
+const initial={profile:{name:'ลิน',full:'ลิลิน ลดา (Homelin)',nickname:'ลินนี่',birthday:'',about:'ลินนี่ค่ะลินนี่ที่รักติ๋ม',personality:'ยิ้มง่าย ใจดี พลังบวกเต็มร้อย ⁺◟✿',specialty:'สายคราฟต์บอทสุดเท่ห์ ✨',mbti:'ENTJ',gender:'เพศหญิง',favorites:'',hobbies:'',social:''},family:[],releases:[],gallery:[],cards:[],messages:[],hero:'',chibi:'',qr:'',tracks:[{src:'linny-music.mp3',name:'Linny Music'}],welcome:'Welcome to my little world ♡'};
+let data=structuredClone(initial);
+const adminPage=document.body.dataset.page==='admin';
+let current=adminPage?'admin':'home',track=0;
+const online=location.protocol==='http:'||location.protocol==='https:';
+let saveQueue=Promise.resolve();
+function save(){
+ const snapshot=structuredClone(data);
+ if(!online){
+  try{localStorage.setItem('linny-world',JSON.stringify(snapshot));return true}
+  catch{alert('พื้นที่จัดเก็บเต็ม');return false}
+ }
+ delete snapshot.messages;
+ saveQueue=saveQueue.then(async()=>{
+  let r=await fetch('/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot)});
+  if(!r.ok)throw Error('save');
+  showSaveStatus('บันทึกลงฐานข้อมูลแล้ว ♡');
+ }).catch(()=>showSaveStatus('บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง'));
+ return true;
+}
+function showSaveStatus(message){
+ let status=document.getElementById('save-status');
+ if(!status){status=el('div',null,'save-status');status.id='save-status';status.setAttribute('role','status');document.body.append(status)}
+ status.textContent=message;status.hidden=false;
+ clearTimeout(showSaveStatus.timer);showSaveStatus.timer=setTimeout(()=>status.hidden=true,3500);
+}
+function el(tag,txt,cls){let n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n}
+function btn(txt,fn){let b=el('button',txt);b.type='button';b.onclick=fn;return b}
+function go(id){current=id;if(id==='family')window.familyIndex=null;render()}
+function heading(k,t){$('page').append(el('p',k,'eyebrow'),el('h2',t))}
+function zoom(src){$('zoom').querySelector('img').src=src;$('zoom').showModal()}
+$('closeZoom').onclick=()=>$('zoom').close();
+function burstHearts(){
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ let overlay=el('div',null,'heart-burst');overlay.setAttribute('aria-hidden','true');
+ for(let i=0;i<65;i++){
+  let h=el('span',['♥','♡','💗','💕','💖'][Math.floor(Math.random()*5)]);
+  h.style.left=Math.random()*100+'%';h.style.top=Math.random()*100+'%';
+  h.style.fontSize=(16+Math.random()*35)+'px';
+  h.style.setProperty('--drift',(Math.random()*100-50)+'px');
+  h.style.animationDelay=(Math.random()*.35)+'s';overlay.append(h);
+ }
+ document.body.append(overlay);setTimeout(()=>overlay.remove(),1800);
+}
+async function refreshHomeHearts(){
+ let counter=document.getElementById('lin-heart-total');if(!counter)return;
+ try{
+  let total;
+  if(location.protocol==='file:')total=Number(localStorage.getItem('linny-home-hearts')||0);
+  else{let r=await fetch('/hearts');if(!r.ok)return;total=(await r.json()).total}
+  counter.textContent=total.toLocaleString('th-TH')+' หัวใจ';
+ }catch{}
+}
+setInterval(refreshHomeHearts,5000);
+function photo(src,caption){let n=el('div',null,'photo');if(src){let i=el('img');i.src=src;i.alt=caption||'ภาพ';i.onclick=()=>zoom(src);i.style.cursor='pointer';n.append(i)}n.append(el('p',caption||'♡'));return n}
+function render(){
+$('nav').replaceChildren();if(adminPage){let home=el('a','← กลับหน้าเว็บ','social-link');home.href='index.html';$('nav').append(home)}else for(const [id,icon,name] of pages){let b=btn(icon+'  '+name,()=>go(id));if(id===current)b.className='active';$('nav').append(b)}
+let p=$('page');p.replaceChildren();
+$('chibi').style.backgroundImage=data.chibi?'url("'+data.chibi+'")':'';$('chibi').textContent=data.chibi?'':'୨ৎ  LINNY';
+if(current==='home'){
+let hero=el('div',null,'hero'),copy=el('div');copy.append(el('p','✧  Personal desktop  ✧','eyebrow'),el('h1','LINNY RUK TIM'),el('p',data.welcome),el('p','พื้นที่เล็ก ๆ ของลิน ♡','muted'));let sticker=el('img');sticker.src='personal-sticker.gif';sticker.alt='สติกเกอร์น้องแมวน่ารัก';sticker.className='personal-sticker';
+let stickerScene=el('div',null,'sticker-scene');stickerScene.append(sticker);
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+ for(let i=0;i<7;i++){
+  let star=el('span',['✦','✧','⋆'][i%3],'sticker-star');
+  star.setAttribute('aria-hidden','true');
+  star.style.setProperty('--rise',(-25+(i%4)*13)+'px');
+  star.style.setProperty('--travel',(32+(i%3)*15)+'px');
+  star.style.animationDelay=(i*.22)+'s';stickerScene.append(star);
+ }
+}
+copy.append(stickerScene);
+ let a=el('div',null,'actions');a.append(btn('รู้จักลิน ♡',()=>go('profile')));copy.append(a);let portrait=el('figure',null,'home-frame');
+let homeImage=el('img');homeImage.src=data.hero||'lin-home.png';homeImage.alt='ภาพลิน';homeImage.onclick=()=>zoom(homeImage.src);
+portrait.append(homeImage,el('figcaption','୨ৎ Lin’s portrait ♡'));
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+ portrait.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const r=portrait.getBoundingClientRect();
+  portrait.style.setProperty('--tilt-x',((e.clientX-r.left)/r.width*8-4)+'deg');
+  portrait.style.setProperty('--tilt-y',(-((e.clientY-r.top)/r.height)*6+3)+'deg');
+  portrait.classList.add('tilting');
+ });
+ portrait.addEventListener('pointerleave',()=>{portrait.classList.remove('tilting')});
+}
+
+hero.append(copy,portrait);p.append(hero);
+let support=el('div',null,'inline-hearts');
+let counter=el('strong','0 หัวใจ','heart-total');counter.id='lin-heart-total';counter.setAttribute('aria-live','polite');
+let heart=btn('♡ ส่งหัวใจให้ลิน',async()=>{
+ burstHearts();
+ heart.classList.remove('pulse-heart');void heart.offsetWidth;heart.classList.add('pulse-heart');
+ try{
+  if(location.protocol==='file:'){
+   let n=Number(localStorage.getItem('linny-home-hearts')||0)+1;
+   localStorage.setItem('linny-home-hearts',String(n));counter.textContent=n.toLocaleString('th-TH')+' หัวใจ';
+  }else{
+   let response=await fetch('/hearts',{method:'POST'});if(!response.ok)throw Error();
+   let result=await response.json();counter.textContent=result.total.toLocaleString('th-TH')+' หัวใจ';
+  }
+ }catch{alert('ส่งหัวใจไม่สำเร็จ กรุณาลองใหม่')}
+});
+support.append(heart,counter);copy.append(support);
+refreshHomeHearts();
+
+
+}else if(current==='profile'){
+heading('Welcome to Lin’s World','♡ Lin Operating Card');
+let box=el('section',null,'lin-card');
+box.append(el('p','✧ Welcome to Lin’s World ✧','eyebrow'),el('h2',data.profile.name+' ♡'),el('p',data.profile.about||''));
+for(let [k,label] of [['full','Name'],['personality','Vibes'],['specialty','Specialty'],['mbti','MBTI'],['gender','Gender'],['birthday','Birthday'],['favorites','Favorite things'],['hobbies','Hobbies']]){
+ if(!data.profile[k])continue;
+ let row=el('div',null,'profile-row');row.append(el('b','✧ '+label),el('span',data.profile[k]));box.append(row)
+}
+let profileLayout=el('div',null,'profile-layout');
+let portrait=el('img');portrait.src='lin-profile.gif';portrait.alt='ลิน จิบิ';portrait.className='lin-gif';
+profileLayout.append(box,portrait);p.append(profileLayout);
+let connect=el('section',null,'section');connect.append(el('h2','♡ Connect with Lin'));
+for(let [label,user,url,note] of (data.socials||socials)){
+ let link=el('a',null,'social-link');link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+ link.append(el('b','✧ '+label+' · '+user),el('small',note));connect.append(link)
+}
+connect.append(el('p','💭 “ฝากกดติดตาม เอ็นดู และเติบโตไปด้วยกันในทุกๆ ช่องทางเลยนะคะ” 💖🐰✨','note'));p.append(connect);
+
+}else if(current==='calendar'){
+ heading('Release calendar','▦ ปฏิทินปล่อยบอท');
+ const view=window.releaseMonth||new Date();
+ let year=view.getFullYear(),month=view.getMonth();
+ let bar=el('div',null,'calendar-bar');
+ bar.append(btn('‹',()=>{window.releaseMonth=new Date(year,month-1,1);render()}),el('h3',new Date(year,month,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'})),btn('›',()=>{window.releaseMonth=new Date(year,month+1,1);render()}));p.append(bar);
+ let grid=el('div',null,'calendar-grid');
+ for(let day of ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'])grid.append(el('b',day,'calendar-day-name'));
+ for(let i=0;i<new Date(year,month,1).getDay();i++)grid.append(el('div',null,'calendar-cell empty'));
+ let releases=data.releases||[];
+ for(let d=1;d<=new Date(year,month+1,0).getDate();d++){
+  let cell=el('div',null,'calendar-cell');cell.append(el('b',String(d)));
+  let date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  let daily=releases.filter(r=>r.date===date);
+  if(daily.length){
+   let mark=el('span','❤️','release-heart');mark.setAttribute('aria-label','วันปล่อยบอท');mark.title='วันปล่อยบอท';cell.append(mark);cell.classList.add('release-day');
+  }
+  for(let r of daily)cell.append(el('span',r.name,'release-tag'));
+  grid.append(cell);
+ }
+ p.append(grid);
+ let upcoming=el('section',null,'section');upcoming.append(el('h2','✧ รายการปล่อยบอท'));
+ if(!releases.length)upcoming.append(el('p','ยังไม่มีรายการ เพิ่มได้ที่ Admin','muted'));
+ for(let r of [...releases].sort((a,b)=>a.date.localeCompare(b.date))){
+  let item=el('div',null,'entry');item.append(el('b',r.name),el('p',r.date,'muted'));if(r.description)item.append(el('p',r.description));upcoming.append(item)
+ }
+ p.append(upcoming);
+}else if(current==='donate'){
+heading('Support Lin','🎀 โดเนทให้ลิน');
+let bank=el('section',null,'entry bank-card');
+bank.append(el('p','♡ ช่องทางโอนเงิน','eyebrow'),el('h3','ธนาคารกสิกรไทย'),el('p','ณัฐธยาน์ ใจรักษ์'));
+let guide=el('a','วิธีโอนผ่าน K PLUS ↗','social-link');
+guide.href='https://www.kasikornbank.com/en/kplus/instruction/transfer';
+guide.target='_blank';guide.rel='noopener noreferrer';
+bank.append(guide,el('p','หากมี QR รับเงินด้านล่าง สามารถบันทึกภาพเพื่อสแกนผ่านแอปธนาคารได้ค่ะ','muted'));
+p.append(bank);
+p.append(el('p','เป็นกำลังใจให้ลิน ♡','note'),el('p','ขอบคุณทุกการสนับสนุนที่มอบให้ลินนะคะ 💖'));let qrSource=data.qr||'lin-payment-qr.png';
+let qrBox=el('section',null,'entry qr-centered');qrBox.append(el('h3','สแกน QR เพื่อโอนให้ลิน ♡'));
+let qrImage=el('img');qrImage.src=qrSource;qrImage.alt='QR รับเงิน';qrImage.style.cssText='width:min(340px,100%);display:block;height:auto;cursor:zoom-in';qrImage.onclick=()=>zoom(qrSource);qrBox.append(qrImage);
+let download=el('a','บันทึกภาพ QR');download.href=qrSource;download.download='lin-payment-qr.png';qrBox.append(download);p.append(qrBox);
+
+
+}else if(current==='admin'&&adminPage)admin(p);
+}
+const socials=[
+ ['Khui AI','@Lalalin3','https://www.khuiai.com/profile/Lalalin3','แวะมาคุยกับเด็กๆ ของลินกันได้น้า~'],
+ ['Xoxona','@lalalin3','https://www.xoxona.ai/th/profile/lalalin3','ตามมาเล่นกับน้องบอทฝั่งนี้ได้เหมือนกันน้า 💖'],
+ ['Instagram','homelin_lada','https://www.instagram.com/homelin_lada?igsh=MXRtY2ExaHhhNHg0OQ%3D%3D&utm_source=qr','ส่องความสดใสประจำวัน ☁️'],
+ ['TikTok','lalalinnla','https://vt.tiktok.com/ZSC5W1VFx/','คลิปน่ารักๆ ฟีลดีๆ รออยู่เพียบ ✨'],
+ ['Facebook','Lin Lalin','https://www.facebook.com/share/1B8eYtt94X/?mibextid=wwXIfr','อัปเดตงาน ละลายความเหงาไปด้วยกัน']
+];
+const profileFields=[['name','ชื่อ'],['full','ชื่อเต็ม'],['nickname','Nickname'],['birthday','Birthday'],['about','About me'],['personality','Personality'],['favorites','Favorite things'],['hobbies','Hobbies'],['specialty','Specialty'],['mbti','MBTI'],['gender','เพศ'],['social','Social media']];
+function field(parent,label,value,type='input'){let l=el('label',label),i=el(type);if(label==='วันที่ปล่อย (YYYY-MM-DD)'){i.type='date';i.required=true}i.value=value||'';l.append(i);parent.append(l);return i}
+function upload(label,accept,done){let i=el('input');i.type='file';i.accept=accept;i.onchange=()=>{let f=i.files[0];if(!f)return;if(f.size>3*1024*1024){alert('กรุณาเลือกไฟล์ไม่เกิน 3 MB สำหรับพื้นที่จัดเก็บในเครื่อง');return}let r=new FileReader();r.onload=()=>{done(r.result,f);save();render()};r.readAsDataURL(f)};let l=el('label',label);l.append(i);return l}
+function clock(){$('clock').textContent=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}clock();setInterval(clock,1000);
+$('fold').onclick=()=>{let c=document.querySelector('.window').classList.toggle('collapsed');$('fold').textContent=c?'+':'−'};
+let audio=$('audio');audio.volume=.5;$('volume').oninput=e=>audio.volume=+e.target.value;
+function loadTrack(){if(!data.tracks.length)return false;track%=data.tracks.length;audio.src=data.tracks[track].src;$('track').textContent=data.tracks[track].name;return true}
+$('play').onclick=async()=>{if(!data.tracks.length){alert('เพิ่มเพลงจาก Admin ก่อน');return}if(!audio.src)loadTrack();if(audio.paused){try{await audio.play()}catch{alert('เล่นไฟล์นี้ไม่ได้')}}else audio.pause()};
+$('next').onclick=()=>{if(!data.tracks.length)return;let playing=!audio.paused;track++;loadTrack();if(playing)audio.play()};audio.onplay=()=>$('play').textContent='Ⅱ';audio.onpause=()=>$('play').textContent='▶';audio.onended=()=>$('next').click();
+for(let j=0;j<8;j++){
+ let b=el('div',['✧','✦','♡','⋆','✧','♡','✦','⋆'][j],'magic-mote');
+ b.style.left=(4+j*13)+'%';b.style.top=(8+(j*17)%80)+'%';
+ b.style.animationDelay=(-j*1.4)+'s';document.body.append(b)
+}
+(async()=>{
+ if(online){
+  try{
+   let r=await fetch('/content');if(!r.ok)throw Error('content');
+   let saved=await r.json();
+   data={...structuredClone(initial),...saved,profile:{...initial.profile,...saved.profile}};
+  }catch{showSaveStatus('เชื่อมต่อฐานข้อมูลไม่ได้ กรุณาเปิดผ่านเซิร์ฟเวอร์')}
+ }else{
+  try{data={...structuredClone(initial),...JSON.parse(localStorage.getItem('linny-world')||'{}')}}catch{}
+ }
+ if(!data.tracks.some(t=>t.src==='linny-music.mp3'))data.tracks.push({src:'linny-music.mp3',name:'Linny Music'});
+ render();
+})();
