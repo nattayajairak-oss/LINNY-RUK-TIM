@@ -168,7 +168,20 @@ refreshHomeHearts();
 let guestbook=el('section',null,'section home-guestbook');
 guestbook.append(el('p','✧ Dear Lin ✧','eyebrow'),el('h2','มีอะไรอยากฝากบอกลินไหม ♡'),el('p','ฝากข้อความหรือกำลังใจให้ลินได้ตรงนี้เลยนะ','muted'));
 if(published){
- guestbook.lastChild.textContent='ช่องรับข้อความออนไลน์ยังไม่เปิดใช้งาน';p.append(guestbook);
+let homeForm=el('form',null,'fields');
+let homeName=field(homeForm,'ชื่อ (ไม่บังคับ)','');
+let homeMessage=field(homeForm,'ข้อความถึงลิน','','textarea');
+homeMessage.required=true;homeMessage.maxLength=4000;homeName.maxLength=100;
+homeMessage.placeholder='เขียนข้อความถึงลิน...';
+let homeSend=el('button','เปิดอีเมลเพื่อส่งถึงลิน ♡');homeForm.append(homeSend);
+let homeStatus=el('p','จะเปิดแอปอีเมลให้กดส่งอีกครั้ง','muted');homeStatus.setAttribute('role','status');
+homeForm.onsubmit=e=>{
+ e.preventDefault();if(!homeMessage.value.trim())return;
+ const body=homeMessage.value.trim()+(homeName.value.trim()?'\n\nจาก '+homeName.value.trim():'');
+ const link=el('a');link.href='mailto:nattaya.jairak@gmail.com?subject='+encodeURIComponent('ข้อความฝากถึงลิน ♡')+'&body='+encodeURIComponent(body);
+ link.click();homeStatus.textContent='กรุณากดส่งในแอปอีเมลอีกครั้งนะ ♡';
+};
+guestbook.append(homeForm,homeStatus);p.append(guestbook);
 }else{
 let homeForm=el('form',null,'fields');
 let homeName=field(homeForm,'ชื่อ (ไม่บังคับ)','');
