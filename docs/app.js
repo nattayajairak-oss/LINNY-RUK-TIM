@@ -1,4 +1,26 @@
 const $=id=>document.getElementById(id);
+let clickAudio;
+document.addEventListener('click',event=>{
+ if(!event.isTrusted || !(event.target instanceof Element) || !event.target.closest('button, a[href], [role="button"]'))return;
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  clickAudio=clickAudio||new AudioContextClass();
+  const play=()=>{
+   const start=clickAudio.currentTime;
+   for(const [offset,frequency] of [[0,880],[0.035,1175]]){
+    const tone=clickAudio.createOscillator(),volume=clickAudio.createGain();
+    tone.type='sine';tone.frequency.value=frequency;
+    volume.gain.setValueAtTime(0.0001,start+offset);
+    volume.gain.exponentialRampToValueAtTime(0.045,start+offset+0.008);
+    volume.gain.exponentialRampToValueAtTime(0.0001,start+offset+0.065);
+    tone.connect(volume);volume.connect(clickAudio.destination);
+    tone.start(start+offset);tone.stop(start+offset+0.07);
+   }
+  };
+  if(clickAudio.state==='suspended')clickAudio.resume().then(play).catch(()=>{});else play();
+ }catch{}
+});
 const published=!!window.LINNY_PUBLISHED;
 const pages=[['home','⌂','Home'],['profile','♡','Profile'],['calendar','▦','ปฏิทินปล่อยบอท'],['messages','✉','Message'],['donate','🎀','โดเนทให้ลิน']].filter(([id])=>!published||!['messages','admin'].includes(id));
 const initial={profile:{name:'ลิน',full:'ลิลิน ลดา (Homelin)',nickname:'ลินนี่',birthday:'',about:'ลินนี่ค่ะลินนี่ที่รักติ๋ม',personality:'ยิ้มง่าย ใจดี พลังบวกเต็มร้อย ⁺◟✿',specialty:'สายคราฟต์บอทสุดเท่ห์ ✨',mbti:'ENTJ',gender:'เพศหญิง',favorites:'',hobbies:'',social:''},family:[],releases:[],gallery:[],cards:[],messages:[],hero:'',chibi:'',qr:'',tracks:[],welcome:'Welcome to my little world ♡'};
