@@ -227,8 +227,8 @@ guestbook.append(homeForm,homeStatus);p.append(guestbook);
 }else if(current==='profile'){
 heading('Welcome to Lin’s World','♡ Lin Operating Card');
 let box=el('section',null,'lin-card');
-box.append(el('p','✧ Welcome to Lin’s World ✧','eyebrow'),el('h2',data.profile.name+' ♡'),el('p',data.profile.about||''));
-for(let [k,label] of [['full','Name'],['personality','Vibes'],['specialty','Specialty'],['mbti','MBTI'],['gender','Gender'],['birthday','Birthday'],['favorites','Favorite things'],['hobbies','Hobbies']]){
+box.append(el('p','✧ Welcome to Lin’s World ✧','eyebrow'),el('h2',data.profile.name+' ♡'));
+for(let [k,label] of [['full','Name'],['personality','Vibes'],['specialty','Specialty'],['mbti','MBTI'],['gender','Gender']]){
  if(!data.profile[k])continue;
  let row=el('div',null,'profile-row');row.append(el('b','✧ '+label),el('span',data.profile[k]));box.append(row)
 }
@@ -339,6 +339,7 @@ for(let j=0;j<8;j++){
   const localReleases=JSON.parse(localStorage.getItem(calendarStorage)||'null');
   if(Array.isArray(localReleases))data.releases=localReleases;
  }catch{}
+ Object.assign(data.profile,{full:'ลิลิน ลดา (Homelin)',personality:'ยิ้มง่าย ใจดี พลังบวกเต็มร้อย พลังลบเต็มล้าน ⁺◟✿',specialty:'เคะที่อยากเท่ห์ ✨',mbti:'ENTJ - A',gender:'เพศหญิง'});
  if(!data.tracks.some(t=>t.src==='linny-song.mp3'))data.tracks.unshift({src:'linny-song.mp3',name:'เพลงของลิน'});
  loadTrack();
  render();
