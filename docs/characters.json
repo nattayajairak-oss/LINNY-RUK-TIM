@@ -1,0 +1,5 @@
+[
+  {"id":"sample-moon","name":"ลูนา","number":"01","code":"DEMO-01","description":"คนปากแข็งที่แอบจำทุกเรื่องของคุณได้เสมอ ♡","image":"fortune-moon.svg","sample":true},
+  {"id":"sample-sun","name":"เรย์","number":"02","code":"DEMO-02","description":"รุ่นพี่สายอบอุ่น พร้อมชวนคุณไปดูพระอาทิตย์ตก ✨","image":"fortune-sun.svg","sample":true},
+  {"id":"sample-mint","name":"มินต์","number":"03","code":"DEMO-03","description":"หนุ่มเงียบ ๆ ที่จะคอยอยู่ข้างคุณในวันที่เหนื่อย 🌿","image":"fortune-mint.svg","sample":true}
+]

@@ -22,7 +22,7 @@ document.addEventListener('click',event=>{
  }catch{}
 });
 const published=!!window.LINNY_PUBLISHED;
-const pages=[['home','⌂','Home'],['profile','♡','Profile'],['calendar','▦','ปฏิทินปล่อยบอท'],['messages','✉','Message'],['donate','🎀','โดเนทให้ลิน']].filter(([id])=>!published||!['messages','admin'].includes(id));
+const pages=[['home','⌂','Home'],['profile','♡','Profile'],['calendar','▦','ปฏิทินปล่อยบอท'],['fortune','🎋','เสี่ยงเซียมซี'],['messages','✉','Message'],['donate','🎀','โดเนทให้ลิน']].filter(([id])=>!published||!['messages','admin'].includes(id));
 const initial={profile:{name:'ลิน',full:'ลิลิน ลดา (Homelin)',nickname:'ลินนี่',birthday:'',about:'ลินนี่ค่ะลินนี่ที่รักติ๋ม',personality:'ยิ้มง่าย ใจดี พลังบวกเต็มร้อย ⁺◟✿',specialty:'สายคราฟต์บอทสุดเท่ห์ ✨',mbti:'ENTJ',gender:'เพศหญิง',favorites:'',hobbies:'',social:''},family:[],releases:[],gallery:[],cards:[],messages:[],hero:'',chibi:'',qr:'',tracks:[],welcome:'Welcome to my little world ♡'};
 let data=structuredClone(initial);
 let current='home',track=0;
@@ -134,6 +134,61 @@ function openHeartNote(origin){
  const send=el('button','ส่งดาวบอกความในใจ ✦');send.type='button';send.disabled=true;
  const close=btn('ปิด',()=>dialog.close());form.append(notice,send,close);dialog.append(form);
  dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+}
+let fortuneCharacters=null,fortuneMemory=null,fortuneRevealing=false;
+const fortuneStorage='linny-daily-fortune';
+let fortuneDay=fortuneToday();
+setInterval(()=>{const day=fortuneToday();if(day!==fortuneDay){fortuneDay=day;if(current==='fortune')render()}},30000);
+function fortuneToday(){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const value=type=>parts.find(p=>p.type===type).value;
+ return [value('year'),value('month'),value('day')].join('-');
+}
+function dailyFortune(){
+ try{const saved=JSON.parse(localStorage.getItem(fortuneStorage)||'null');if(saved)fortuneMemory=saved}catch{}
+ return fortuneMemory?.date===fortuneToday()?fortuneMemory:null;
+}
+async function loadFortuneCharacters(){
+ try{
+  const response=await fetch('characters.json',{cache:'no-cache'});if(!response.ok)throw Error();
+  const list=await response.json();fortuneCharacters=Array.isArray(list)?list.filter(c=>c.name&&c.code&&c.image):[];
+ }catch{fortuneCharacters=[]}
+ if(current==='fortune')render();
+}
+function drawFortune(button){
+ if(fortuneRevealing||dailyFortune()||!fortuneCharacters?.length)return;
+ const chosen=fortuneCharacters[Math.floor(Math.random()*fortuneCharacters.length)];
+ fortuneMemory={date:fortuneToday(),character:chosen};
+ try{localStorage.setItem(fortuneStorage,JSON.stringify(fortuneMemory))}catch{}
+ fortuneRevealing=true;sparkleStars(button);render();
+ setTimeout(()=>{fortuneRevealing=false;if(current==='fortune')render()},900);
+}
+function renderFortune(page){
+ heading('Daily fortune','🎋 เสี่ยงเซียมซี');
+ page.append(el('p','สุ่มผัวของคุณในวันนี้ วันละ 1 ครั้ง ♡','muted'));
+ const panel=el('section',null,'fortune-panel');
+ const decoration=el('div',null,'fortune-decoration');decoration.setAttribute('aria-hidden','true');
+ for(const [index,tilt] of [-20,-10,0,10,20].entries()){
+  const stick=el('i',null,'fortune-stick');stick.style.setProperty('--tilt',tilt+'deg');stick.style.setProperty('--stick-height',(77+(index%3)*12)+'px');decoration.append(stick);
+ }
+ decoration.append(el('div',null,'fortune-cup'));if(fortuneRevealing)decoration.classList.add('shaking');panel.append(decoration);
+ const saved=dailyFortune();
+ if(fortuneRevealing){panel.append(el('p','กำลังเขย่าเซียมซี… ✨','fortune-caption'))}
+ else if(saved){
+  const c=saved.character,card=el('div',null,'fortune-result');
+  const image=el('img');image.src=c.image;image.alt='ภาพ '+c.name;card.append(image);
+  const details=el('div');details.append(el('p',c.sample?'✧ ตัวอย่างตัวละคร ✧':'✧ คำทำนายวันนี้ ✧','eyebrow'),el('h3',c.name),el('p','เบอร์ตัวละคร '+(c.number||'—'),'fortune-number'),el('p','รหัสตัวละคร '+c.code,'muted'),el('p',c.description||'','fortune-description'));
+  card.append(details);panel.append(card,el('p','กลับมาเสี่ยงใหม่ได้วันถัดไปค่ะ ♡','muted'));
+ }else if(fortuneCharacters===null){
+  panel.append(el('p','กำลังโหลดตัวละคร…','muted'));
+ }else if(!fortuneCharacters.length){
+  panel.append(el('p','ยังไม่มีตัวละครในเซียมซีค่ะ','muted'));
+ }else{
+  const draw=btn('✦ เสี่ยงเซียมซีวันนี้',()=>drawFortune(draw));draw.dataset.starAction='';draw.className='fortune-draw';
+  panel.append(draw,el('p','แตะเพื่อสุ่มตัวละครของคุณวันนี้','muted'));
+ }
+ page.append(panel);
+ if(fortuneCharacters===null)loadFortuneCharacters();
 }
 async function refreshHomeHearts(){
  let counter=document.getElementById('lin-heart-total');if(!counter)return;
@@ -281,6 +336,8 @@ connect.append(el('p','💭 “ฝากกดติดตาม เอ็นด
   let item=el('div',null,'entry');item.append(el('b',r.name),el('p',r.date,'muted'));if(r.description)item.append(el('p',r.description));upcoming.append(item)
  }
  p.append(upcoming);
+}else if(current==='fortune'){
+ renderFortune(p);
 }else if(current==='messages'){
 heading('Guestbook','Do you have something to tell Lin? ♡');let form=el('form',null,'fields');let name=field(form,'ชื่อ (ไม่บังคับ)',''),msg=field(form,'ข้อความ','','textarea');let submit=el('button','Send ♡');form.append(submit);form.onsubmit=async e=>{e.preventDefault();if(!msg.value.trim())return;submit.disabled=true;let ok=await sendMessage(name.value.trim(),msg.value.trim());submit.disabled=false;if(ok)render()};p.append(form);for(let m of data.messages){let n=el('div',null,'note');n.append(el('b',m.name),el('p',m.date,'muted'),el('p',m.text));p.append(n)}
 }else if(current==='donate'){

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 360" role="img" aria-label="ภาพตัวละครตัวอย่าง">
+ <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#d5f1e8"/><stop offset="1" stop-color="#f5f6ff"/></linearGradient><linearGradient id="hair" x2=".7" y2="1"><stop stop-color="#83bdb1"/><stop offset=".48" stop-color="#427b79"/><stop offset="1" stop-color="#427b79"/></linearGradient><linearGradient id="coat" x2="1" y2="1"><stop stop-color="#548f94"/><stop offset="1" stop-color="#427b79"/></linearGradient></defs>
+ <rect width="340" height="360" rx="24" fill="url(#bg)"/><circle cx="170" cy="150" r="115" fill="#fff" opacity=".28"/><circle cx="170" cy="150" r="108" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 7" opacity=".85"/>
+ <g fill="#fff" opacity=".85"><path d="M49 73l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/><path d="M282 115l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><circle cx="72" cy="190" r="3"/><circle cx="265" cy="57" r="4"/><circle cx="293" cy="203" r="3"/></g>
+ <path d="M99 158 Q86 208 108 250 L232 250 Q252 210 239 152Z" fill="url(#hair)" stroke="#427b79" stroke-width="3"/>
+ <path d="M69 360 Q75 278 119 256 L145 243 L195 243 L222 255 Q267 276 272 360Z" fill="url(#coat)" stroke="#427b79" stroke-width="3"/>
+ <path d="M145 227 L145 254 Q169 276 196 254 L195 226Z" fill="#f4c5b0"/><path d="M126 249 L150 275 L170 261 L192 275 L215 248 L199 244 L170 256 L141 244Z" fill="#fff0ed" stroke="#548f94" stroke-width="2"/>
+ <path d="M170 264 L154 284 L169 302 L184 284Z" fill="#f6aec7" stroke="#fff0ed" stroke-width="2"/><path d="M170 302 L163 341 L179 341Z" fill="#f6aec7"/>
+ <ellipse cx="103" cy="174" rx="13" ry="19" fill="#f2c4af"/><ellipse cx="237" cy="174" rx="13" ry="19" fill="#f2c4af"/>
+ <path d="M103 139 Q106 84 170 83 Q235 85 238 141 L235 185 Q231 221 194 239 Q171 250 145 239 Q108 222 105 185Z" fill="#ffdbca" stroke="#d99e93" stroke-width="2"/>
+ <path d="M103 149 Q89 85 147 73 Q214 50 240 140 Q213 128 188 105 Q172 131 143 142 L152 115 Q130 143 103 149Z" fill="url(#hair)" stroke="#427b79" stroke-width="3" stroke-linejoin="round"/><path d="M112 111 Q128 84 158 81 M170 82 Q193 78 210 94" fill="none" stroke="#83bdb1" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+ <g fill="#493b48"><path d="M116 166 Q132 150 150 164 Q135 159 118 172Z"/><path d="M190 164 Q208 150 224 166 L222 172 Q205 159 190 168Z"/></g>
+ <g fill="#478f82" stroke="#514456" stroke-width="2"><ellipse cx="135" cy="173" rx="12" ry="15"/><ellipse cx="205" cy="173" rx="12" ry="15"/></g>
+ <g fill="#473b50"><ellipse cx="135" cy="175" rx="5" ry="9"/><ellipse cx="205" cy="175" rx="5" ry="9"/></g><g fill="#fff"><circle cx="131" cy="168" r="4"/><circle cx="201" cy="168" r="4"/><circle cx="139" cy="179" r="2"/><circle cx="209" cy="179" r="2"/></g>
+ <g fill="#ef91a1" opacity=".55"><ellipse cx="120" cy="195" rx="12" ry="5"/><ellipse cx="220" cy="195" rx="12" ry="5"/></g><path d="M161 209 Q170 217 179 209" fill="none" stroke="#ba6d76" stroke-width="3" stroke-linecap="round"/>
+ <path d="M93 310 L110 357 M246 310 L231 357" stroke="#fff" stroke-width="3" opacity=".4"/><circle cx="170" cy="281" r="3" fill="#fff"/></svg>
