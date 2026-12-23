@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 let clickAudio;
 document.addEventListener('click',event=>{
- if(!event.isTrusted || !(event.target instanceof Element) || !event.target.closest('button, a[href], [role="button"]'))return;
+ if(!event.isTrusted || !(event.target instanceof Element) || event.target.closest('[data-star-action]') || !event.target.closest('button, a[href], [role="button"]'))return;
  try{
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)return;
@@ -92,6 +92,47 @@ function burstHearts(){
   h.style.animationDelay=(Math.random()*.35)+'s';overlay.append(h);
  }
  document.body.append(overlay);setTimeout(()=>overlay.remove(),1800);
+}
+function sparkleStars(origin){
+ const rect=origin.getBoundingClientRect();
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const burst=el('div',null,'star-burst');burst.setAttribute('aria-hidden','true');
+  for(let i=0;i<24;i++){
+   const star=el('span',['✦','✧','★','⋆'][i%4]);
+   const angle=Math.random()*Math.PI*2, distance=65+Math.random()*155;
+   star.style.left=(rect.left+rect.width/2)+'px';star.style.top=(rect.top+rect.height/2)+'px';
+   star.style.setProperty('--dx',Math.cos(angle)*distance+'px');star.style.setProperty('--dy',Math.sin(angle)*distance+'px');
+   star.style.fontSize=(12+Math.random()*19)+'px';star.style.animationDelay=Math.random()*0.15+'s';burst.append(star);
+  }
+  document.body.append(burst);setTimeout(()=>burst.remove(),1400);
+ }
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
+  clickAudio=clickAudio||new AudioContextClass();
+  const play=()=>{
+   const start=clickAudio.currentTime;
+   for(const [offset,frequency] of [[0,1047],[0.09,1319],[0.18,1568]]){
+    const tone=clickAudio.createOscillator(),volume=clickAudio.createGain();
+    tone.type='sine';tone.frequency.value=frequency;
+    volume.gain.setValueAtTime(0.0001,start+offset);
+    volume.gain.exponentialRampToValueAtTime(0.045,start+offset+0.012);
+    volume.gain.exponentialRampToValueAtTime(0.0001,start+offset+0.22);
+    tone.connect(volume);volume.connect(clickAudio.destination);tone.start(start+offset);tone.stop(start+offset+0.23);
+   }
+  };
+  if(clickAudio.state==='suspended')clickAudio.resume().then(play).catch(()=>{});else play();
+ }catch{}
+}
+function openHeartNote(origin){
+ sparkleStars(origin);
+ const dialog=el('dialog',null,'heart-note');
+ dialog.append(el('p','✧ Dear Lin ✧','eyebrow'),el('h2','ฝากบอกความในใจ ♡'));
+ const form=el('div',null,'fields');
+ const message=field(form,'ข้อความถึงลิน','', 'textarea');message.maxLength=4000;message.placeholder='เขียนความในใจถึงลิน...';
+ const notice=el('p','ระบบส่งข้อความเข้าแอดมินยังไม่เปิดใช้งานค่ะ ข้อความที่พิมพ์จะยังไม่ถูกส่ง','muted');notice.setAttribute('role','status');
+ const send=el('button','ส่งดาวบอกความในใจ ✦');send.type='button';send.disabled=true;
+ const close=btn('ปิด',()=>dialog.close());form.append(notice,send,close);dialog.append(form);
+ dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
 }
 async function refreshHomeHearts(){
  let counter=document.getElementById('lin-heart-total');if(!counter)return;
@@ -186,6 +227,7 @@ let heart=btn('♡ ส่งหัวใจให้ลิน',async()=>{
  }catch{alert('ส่งหัวใจไม่สำเร็จ กรุณาลองใหม่')}
 });
 support.append(heart,counter);copy.append(support);
+let noteButton=btn('✦ ส่งดาวบอกความในใจ',()=>openHeartNote(noteButton));noteButton.dataset.starAction='';noteButton.className='star-note-button';copy.append(noteButton);
 refreshHomeHearts();
 
 
@@ -209,7 +251,7 @@ connect.append(el('p','💭 “ฝากกดติดตาม เอ็นด
 
 }else if(current==='calendar'){
  heading('Release calendar','▦ ปฏิทินปล่อยบอท');
- p.append(el('p','กดวันที่เพื่อเพิ่มหรือแก้ชื่อบอท ♡ การแก้ไขเก็บในเบราว์เซอร์นี้','muted'));
+ p.append(el('p',published?'ดูวันปล่อยบอทได้ในปฏิทิน ♡':'กดวันที่เพื่อเพิ่มหรือแก้ชื่อบอท ♡ การแก้ไขเก็บในเบราว์เซอร์นี้','muted'));
  const view=window.releaseMonth||new Date();
  let year=view.getFullYear(),month=view.getMonth();
  let bar=el('div',null,'calendar-bar');
@@ -220,8 +262,8 @@ connect.append(el('p','💭 “ฝากกดติดตาม เอ็นด
  let releases=data.releases||[];
  for(let d=1;d<=new Date(year,month+1,0).getDate();d++){
   let date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-  let cell=btn('',()=>editReleaseDay(date));cell.className='calendar-cell';cell.append(el('b',String(d)));
-  cell.setAttribute('aria-label',new Date(year,month,d).toLocaleDateString('th-TH',{dateStyle:'long'})+' เพิ่มหรือแก้ชื่อบอท');
+  let cell=published?el('div'):btn('',()=>editReleaseDay(date));cell.className='calendar-cell';cell.append(el('b',String(d)));
+  cell.setAttribute('aria-label',new Date(year,month,d).toLocaleDateString('th-TH',{dateStyle:'long'}));
   let daily=releases.filter(r=>r.date===date);
   if(daily.length){
    let mark=el('span','❤️','release-heart');mark.setAttribute('aria-label','วันปล่อยบอท');mark.title='วันปล่อยบอท';cell.append(mark);cell.classList.add('release-day');
@@ -230,9 +272,9 @@ connect.append(el('p','💭 “ฝากกดติดตาม เอ็นด
   grid.append(cell);
  }
  p.append(grid);
- p.append(btn('ดาวน์โหลดรายการปฏิทิน',downloadCalendar));
+ if(!published)p.append(btn('ดาวน์โหลดรายการปฏิทิน',downloadCalendar));
  let upcoming=el('section',null,'section');upcoming.append(el('h2','✧ รายการปล่อยบอท'));
- if(!releases.length)upcoming.append(el('p','ยังไม่มีรายการ กดวันที่เพื่อเพิ่มชื่อบอท','muted'));
+ if(!releases.length)upcoming.append(el('p',published?'ยังไม่มีรายการปล่อยบอท':'ยังไม่มีรายการ กดวันที่เพื่อเพิ่มชื่อบอท','muted'));
  for(let r of [...releases].sort((a,b)=>a.date.localeCompare(b.date))){
   let item=el('div',null,'entry');item.append(el('b',r.name),el('p',r.date,'muted'));if(r.description)item.append(el('p',r.description));upcoming.append(item)
  }
@@ -300,7 +342,7 @@ for(let j=0;j<8;j++){
  }else{
   try{data={...structuredClone(initial),...JSON.parse(localStorage.getItem('linny-world')||'{}')}}catch{}
  }
- try{
+ if(!published)try{
   const localReleases=JSON.parse(localStorage.getItem(calendarStorage)||'null');
   if(Array.isArray(localReleases))data.releases=localReleases;
  }catch{}

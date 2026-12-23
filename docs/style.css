@@ -152,6 +152,12 @@
 .calendar-edit-row{display:flex;gap:5px;align-items:center;margin:8px 0}
 .calendar-edit-row input{min-width:0;flex:1}
 @media(max-width:520px){.calendar-grid button.calendar-cell{padding:2px}}
+.star-note-button{margin-top:12px;border-radius:22px;background:linear-gradient(135deg,#fff1b9,#f8cee2);border-color:#d9a5bb;color:#75415b;box-shadow:0 3px 9px #b56b8c30}
+.heart-note{width:min(460px,90vw);padding:24px}.heart-note .fields{margin-top:12px}.heart-note button:disabled{opacity:.6;cursor:not-allowed}
+.star-burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1100}
+.star-burst span{position:absolute;color:#ffce55;text-shadow:0 0 9px #fff5c1,0 0 16px #f2a8d0;opacity:0;animation:star-sparkle 1.05s ease-out forwards}
+@keyframes star-sparkle{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}65%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4) rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.star-burst{display:none}}
 
 .save-status{position:fixed;right:16px;bottom:16px;z-index:20;background:#fff4f8;color:#74435c;border:1px solid #d9a2bb;border-radius:12px;padding:10px 16px;box-shadow:0 4px 12px #874e6b33}
 
