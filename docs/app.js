@@ -187,41 +187,6 @@ let heart=btn('♡ ส่งหัวใจให้ลิน',async()=>{
 });
 support.append(heart,counter);copy.append(support);
 refreshHomeHearts();
-let guestbook=el('section',null,'section home-guestbook');
-guestbook.append(el('p','✧ Dear Lin ✧','eyebrow'),el('h2','มีอะไรอยากฝากบอกลินไหม ♡'),el('p','ฝากข้อความหรือกำลังใจให้ลินได้ตรงนี้เลยนะ','muted'));
-if(published){
-let homeForm=el('form',null,'fields');
-let homeName=field(homeForm,'ชื่อ (ไม่บังคับ)','');
-let homeMessage=field(homeForm,'ข้อความถึงลิน','','textarea');
-homeMessage.required=true;homeMessage.maxLength=4000;homeName.maxLength=100;
-homeMessage.placeholder='เขียนข้อความถึงลิน...';
-let homeSend=el('button','เปิดอีเมลเพื่อส่งถึงลิน ♡');homeForm.append(homeSend);
-let homeStatus=el('p','จะเปิดแอปอีเมลให้กดส่งอีกครั้ง','muted');homeStatus.setAttribute('role','status');
-homeForm.onsubmit=e=>{
- e.preventDefault();if(!homeMessage.value.trim())return;
- const body=homeMessage.value.trim()+(homeName.value.trim()?'\n\nจาก '+homeName.value.trim():'');
- const link=el('a');link.href='mailto:nattaya.jairak@gmail.com?subject='+encodeURIComponent('ข้อความฝากถึงลิน ♡')+'&body='+encodeURIComponent(body);
- link.click();homeStatus.textContent='กรุณากดส่งในแอปอีเมลอีกครั้งนะ ♡';
-};
-guestbook.append(homeForm,homeStatus);p.append(guestbook);
-}else{
-let homeForm=el('form',null,'fields');
-let homeName=field(homeForm,'ชื่อ (ไม่บังคับ)','');
-let homeMessage=field(homeForm,'ข้อความถึงลิน','','textarea');
-homeMessage.required=true;homeMessage.maxLength=4000;homeName.maxLength=100;
-homeMessage.placeholder='เขียนข้อความถึงลิน...';
-let homeSend=el('button','ส่งข้อความถึงลิน ♡');homeForm.append(homeSend);
-let homeStatus=el('p','','muted');homeStatus.setAttribute('role','status');
-homeForm.onsubmit=async e=>{
- e.preventDefault();if(!homeMessage.value.trim())return;
- homeSend.disabled=true;homeStatus.textContent='';
- let ok=await sendMessage(homeName.value.trim(),homeMessage.value.trim());
- homeSend.disabled=false;
- if(ok){homeForm.reset();homeStatus.textContent='ฝากข้อความถึงลินเรียบร้อยแล้ว ♡'}
- else homeStatus.textContent='ส่งข้อความไม่สำเร็จ กรุณาลองใหม่';
-};
-guestbook.append(homeForm,homeStatus);p.append(guestbook);
-}
 
 
 }else if(current==='profile'){
@@ -235,13 +200,6 @@ for(let [k,label] of [['full','Name'],['personality','Vibes'],['specialty','Spec
 let profileLayout=el('div',null,'profile-layout');
 let portrait=el('img');portrait.src='lin-profile.gif';portrait.alt='ลิน จิบิ';portrait.className='lin-gif';
 profileLayout.append(box,portrait);p.append(profileLayout);
-let khui=el('section',null,'section lin-card');
-khui.append(el('p','✧ Khui AI ✧','eyebrow'),el('h2','สถิติของลิน ♡'));
-khui.append(el('p','ผู้ติดตาม 0 · จำนวนข้อความ 46,961'));
-khui.append(el('p','ยอดที่ตรวจพบเมื่อ 23 ธ.ค. 2569 เวลา 12:08 น. (ไทย)','muted'));
-let khuiLink=el('a','ดูยอดล่าสุดบน Khui AI ↗','social-link');
-khuiLink.href='https://www.khuiai.com/profile/Lalalin3';khuiLink.target='_blank';khuiLink.rel='noopener noreferrer';
-khui.append(khuiLink);p.append(khui);
 let connect=el('section',null,'section');connect.append(el('h2','♡ Connect with Lin'));
 for(let [label,user,url,note] of (data.socials||socials)){
  let link=el('a',null,'social-link');link.href=url;link.target='_blank';link.rel='noopener noreferrer';
