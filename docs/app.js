@@ -128,6 +128,7 @@ function openHeartNote(origin){
  const dialog=el('dialog',null,'heart-note');
  dialog.append(el('p','✧ Dear Lin ✧','eyebrow'),el('h2','ฝากบอกความในใจ ♡'));
  const form=el('div',null,'fields');
+ const sender=field(form,'ชื่อ (ไม่บังคับ)','');sender.maxLength=100;sender.placeholder='ชื่อของคุณ';
  const message=field(form,'ข้อความถึงลิน','', 'textarea');message.maxLength=4000;message.placeholder='เขียนความในใจถึงลิน...';
  const notice=el('p','ระบบส่งข้อความเข้าแอดมินยังไม่เปิดใช้งานค่ะ ข้อความที่พิมพ์จะยังไม่ถูกส่ง','muted');notice.setAttribute('role','status');
  const send=el('button','ส่งดาวบอกความในใจ ✦');send.type='button';send.disabled=true;
@@ -227,7 +228,8 @@ let heart=btn('♡ ส่งหัวใจให้ลิน',async()=>{
  }catch{alert('ส่งหัวใจไม่สำเร็จ กรุณาลองใหม่')}
 });
 support.append(heart,counter);copy.append(support);
-let noteButton=btn('✦ ส่งดาวบอกความในใจ',()=>openHeartNote(noteButton));noteButton.dataset.starAction='';noteButton.className='star-note-button';copy.append(noteButton);
+let noteButton=btn('✦ ส่งดาวบอกความในใจ',()=>openHeartNote(noteButton));noteButton.dataset.starAction='';noteButton.className='star-note-button';
+let noteActions=el('div',null,'star-note-actions');noteActions.append(noteButton);hero.append(noteActions);
 refreshHomeHearts();
 
 
