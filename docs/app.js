@@ -235,6 +235,13 @@ for(let [k,label] of [['full','Name'],['personality','Vibes'],['specialty','Spec
 let profileLayout=el('div',null,'profile-layout');
 let portrait=el('img');portrait.src='lin-profile.gif';portrait.alt='ลิน จิบิ';portrait.className='lin-gif';
 profileLayout.append(box,portrait);p.append(profileLayout);
+let khui=el('section',null,'section lin-card');
+khui.append(el('p','✧ Khui AI ✧','eyebrow'),el('h2','สถิติของลิน ♡'));
+khui.append(el('p','ผู้ติดตาม 0 · จำนวนข้อความ 46,961'));
+khui.append(el('p','ยอดที่ตรวจพบเมื่อ 23 ธ.ค. 2569 เวลา 12:08 น. (ไทย)','muted'));
+let khuiLink=el('a','ดูยอดล่าสุดบน Khui AI ↗','social-link');
+khuiLink.href='https://www.khuiai.com/profile/Lalalin3';khuiLink.target='_blank';khuiLink.rel='noopener noreferrer';
+khui.append(khuiLink);p.append(khui);
 let connect=el('section',null,'section');connect.append(el('h2','♡ Connect with Lin'));
 for(let [label,user,url,note] of (data.socials||socials)){
  let link=el('a',null,'social-link');link.href=url;link.target='_blank';link.rel='noopener noreferrer';
